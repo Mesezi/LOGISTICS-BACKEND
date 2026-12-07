@@ -38,6 +38,16 @@ export const PaymentType = {
 export type PaymentType = (typeof PaymentType)[keyof typeof PaymentType]
 
 
+export const PaymentPurpose = {
+  office_fee: 'office_fee',
+  partner: 'partner',
+  sublet: 'sublet',
+  park_waybill: 'park_waybill'
+} as const
+
+export type PaymentPurpose = (typeof PaymentPurpose)[keyof typeof PaymentPurpose]
+
+
 export const PayMode = {
   cash: 'cash',
   transfer: 'transfer'

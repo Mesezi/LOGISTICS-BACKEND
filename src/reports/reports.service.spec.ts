@@ -24,10 +24,7 @@ describe('ReportsService', () => {
     vi.clearAllMocks();
 
     const module: TestingModule = await Test.createTestingModule({
-      providers: [
-        ReportsService,
-        { provide: PrismaService, useValue: prisma },
-      ],
+      providers: [ReportsService, { provide: PrismaService, useValue: prisma }],
     }).compile();
 
     service = module.get<ReportsService>(ReportsService);
@@ -45,13 +42,15 @@ describe('ReportsService', () => {
         partnerAndWaybillFees: 0n,
         paymentsReceived: 500n,
         refundsIssued: 100n,
+        officeFeeNetReceived: 400n,
+        partnerNetReceived: 25n,
+        subletNetReceived: 50n,
+        parkWaybillNetReceived: 25n,
         expenses: 50n,
       },
     ]);
 
-    await expect(
-      service.daily(user, { date: '2026-11-18' }),
-    ).resolves.toEqual({
+    await expect(service.daily(user, { date: '2026-11-18' })).resolves.toEqual({
       date: '2026-11-18',
       jobCount: 2,
       deliveredJobs: 1,
@@ -62,6 +61,10 @@ describe('ReportsService', () => {
       partnerAndWaybillFees: 0,
       paymentsReceived: 500,
       refundsIssued: 100,
+      officeFeeNetReceived: 400,
+      partnerNetReceived: 25,
+      subletNetReceived: 50,
+      parkWaybillNetReceived: 25,
       expenses: 50,
     });
   });
@@ -70,6 +73,7 @@ describe('ReportsService', () => {
     prisma.payment.findMany.mockResolvedValue([
       {
         type: 'payment',
+        purpose: 'office_fee',
         amount: 5000,
         mode: 'transfer',
         bank_name: 'FCMB',
@@ -91,6 +95,7 @@ describe('ReportsService', () => {
       },
       {
         type: 'refund',
+        purpose: 'office_fee',
         amount: 1000,
         mode: 'cash',
         bank_name: null,
@@ -157,7 +162,12 @@ describe('ReportsService', () => {
 
     expect(date).toBe('2026-11-18');
     expect(sheet?.getRow(1).values).toEqual(
-      expect.arrayContaining(['Income', 'Rider expenses', 'Office expenses']),
+      expect.arrayContaining([
+        'Income',
+        'Office fee collected',
+        'Rider expenses',
+        'Office expenses',
+      ]),
     );
     expect(sheet?.getRow(2).values).toEqual(
       expect.arrayContaining([
@@ -165,6 +175,7 @@ describe('ReportsService', () => {
         'Example Client',
         'Ikeja → Lekki',
         -1000 + 5000,
+        4000,
         'FCMB, Cash',
         'Rider One',
         4500,
@@ -181,13 +192,7 @@ describe('ReportsService', () => {
       ]),
     );
     expect(sheet?.getRow(3).values).toEqual(
-      expect.arrayContaining([
-        'Office internet',
-        'KUDA',
-        0,
-        2000,
-        0,
-      ]),
+      expect.arrayContaining(['Office internet', 'KUDA', 0, 2000, 0]),
     );
 
     expect(prisma.payment.findMany).toHaveBeenCalledWith(

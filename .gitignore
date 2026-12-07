@@ -61,3 +61,5 @@ node_modules/
 dist/
 
 /generated/prisma
+
+/api_endpoints_readme.md

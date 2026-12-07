@@ -145,20 +145,23 @@ model Job {
 }
 
 model Payment {
-  id         Int         @id @default(autoincrement())
-  job_id     Int
-  type       PaymentType @default(payment)
-  amount     Int
-  mode       PayMode
-  bank_name  String?
-  note       String?
-  reference  String?
-  paid_at    DateTime    @default(dbgenerated("CURRENT_DATE")) @db.Date
-  created_at DateTime    @default(now())
+  id             Int             @id @default(autoincrement())
+  job_id         Int
+  type           PaymentType     @default(payment)
+  purpose        PaymentPurpose?
+  transaction_id String?         @db.Uuid
+  amount         Int
+  mode           PayMode
+  bank_name      String?
+  note           String?
+  reference      String?
+  paid_at        DateTime        @default(dbgenerated("CURRENT_DATE")) @db.Date
+  created_at     DateTime        @default(now())
 
   job Job @relation(fields: [job_id], references: [id])
 
   @@index([job_id])
+  @@index([transaction_id])
   @@map("payments")
 }
 
@@ -246,6 +249,13 @@ enum JobStatus {
 enum PaymentType {
   payment
   refund
+}
+
+enum PaymentPurpose {
+  office_fee
+  partner
+  sublet
+  park_waybill
 }
 
 enum PayMode {

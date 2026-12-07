@@ -4,12 +4,18 @@ import {
   Injectable,
   NotFoundException,
 } from '@nestjs/common';
+import { randomUUID } from 'node:crypto';
 import { PrismaService } from '../prisma/prisma.service.js';
 import { AuthenticatedUser } from '../common/interfaces/authenticated-user.interface.js';
 import { CreateJobDto } from './dto/create-job.dto.js';
 import { ListJobsDto } from './dto/list-jobs.dto.js';
 import { UpdateJobDto } from './dto/update-job.dto.js';
 import { Prisma } from '../generated/prisma/client.js';
+import {
+  paymentPurposes,
+  purposeNetReceived,
+  validatePaymentBalances,
+} from '../payments/payment-purpose.js';
 
 function calcTotal(dto: {
   office_fee: number;
@@ -318,6 +324,21 @@ export class JobsService {
       return sum + (p.type === 'payment' ? p.amount : -p.amount);
     }, 0);
 
+    const feeFieldsChanged =
+      dto.office_fee !== undefined ||
+      dto.sublet_amount !== undefined ||
+      dto.park_waybill !== undefined ||
+      dto.partner_amount !== undefined ||
+      dto.partner_id !== undefined;
+    if (
+      feeFieldsChanged &&
+      existing.payments.some((payment) => payment.purpose === null)
+    ) {
+      throw new BadRequestException(
+        'Assign a purpose to existing payments and refunds before changing job fees',
+      );
+    }
+
     const merged = {
       office_fee: dto.office_fee ?? existing.office_fee,
       sublet_name:
@@ -362,6 +383,11 @@ export class JobsService {
         `New total (${newTotal}) cannot be less than amount already received (${received})`,
       );
     }
+
+    validatePaymentBalances(
+      { ...existing, ...merged, total: newTotal },
+      existing.payments,
+    );
 
     const job = await this.prisma.job.update({
       where: { id },
@@ -422,20 +448,48 @@ export class JobsService {
         throw new BadRequestException('Job is already cancelled');
       }
 
-      const received = job.payments.reduce((sum, p) => {
-        return sum + (p.type === 'payment' ? p.amount : -p.amount);
-      }, 0);
+      const hasClassifiedPayments = job.payments.some(
+        (payment) => payment.purpose !== null,
+      );
+      const hasUnclassifiedPayments = job.payments.some(
+        (payment) => payment.purpose === null,
+      );
+      if (hasClassifiedPayments && hasUnclassifiedPayments) {
+        throw new BadRequestException(
+          'Assign a purpose to existing payments and refunds before cancelling this job',
+        );
+      }
 
-      // Issue full refund if money was received
-      if (received > 0) {
-        await tx.payment.create({
-          data: {
-            job_id: id,
-            type: 'refund',
-            amount: received,
-            mode: 'cash',
-          },
-        });
+      const transactionId = randomUUID();
+      if (hasClassifiedPayments) {
+        for (const purpose of paymentPurposes) {
+          const amount = purposeNetReceived(job.payments, purpose);
+          if (amount <= 0) continue;
+          await tx.payment.create({
+            data: {
+              job_id: id,
+              type: 'refund',
+              purpose,
+              transaction_id: transactionId,
+              amount,
+              mode: 'cash',
+            },
+          });
+        }
+      } else {
+        const unassignedAmount = purposeNetReceived(job.payments, null);
+        if (unassignedAmount > 0) {
+          await tx.payment.create({
+            data: {
+              job_id: id,
+              type: 'refund',
+              purpose: null,
+              transaction_id: transactionId,
+              amount: unassignedAmount,
+              mode: 'cash',
+            },
+          });
+        }
       }
 
       const updated = await tx.job.update({

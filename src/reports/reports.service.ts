@@ -19,16 +19,15 @@ function numberValue(value: Numeric): number {
 }
 
 function rangeDates(query: ReportDateRangeDto) {
-  if (
-    query.start_date &&
-    query.end_date &&
-    query.start_date > query.end_date
-  ) {
+  if (query.start_date && query.end_date && query.start_date > query.end_date) {
     throw new BadRequestException(
       'start_date must be before or equal to end_date',
     );
   }
-  return { startDate: query.start_date ?? null, endDate: query.end_date ?? null };
+  return {
+    startDate: query.start_date ?? null,
+    endDate: query.end_date ?? null,
+  };
 }
 
 function lagosDate(date = new Date()): string {
@@ -38,7 +37,9 @@ function lagosDate(date = new Date()): string {
     month: '2-digit',
     day: '2-digit',
   }).formatToParts(date);
-  const values = Object.fromEntries(parts.map(({ type, value }) => [type, value]));
+  const values = Object.fromEntries(
+    parts.map(({ type, value }) => [type, value]),
+  );
   return `${values.year}-${values.month}-${values.day}`;
 }
 
@@ -93,6 +94,10 @@ export class ReportsService {
       clientName: string;
       route: string;
       income: number;
+      officeFeeCollected: number;
+      partnerCollected: number;
+      subletCollected: number;
+      parkWaybillCollected: number;
       paymentModes: Set<string>;
       riderName: string;
       riderIncome: number;
@@ -110,7 +115,9 @@ export class ReportsService {
 
     const rowsByJob = new Map<number, SheetRow>();
     const newRow = (
-      job?: (typeof payments)[number]['job'] | NonNullable<(typeof expenses)[number]['job']>,
+      job?:
+        | (typeof payments)[number]['job']
+        | NonNullable<(typeof expenses)[number]['job']>,
     ): SheetRow => ({
       clientName: job
         ? job.sublet_name
@@ -119,6 +126,10 @@ export class ReportsService {
         : '',
       route: job ? `${job.pickup} → ${job.dropoff}` : '',
       income: 0,
+      officeFeeCollected: 0,
+      partnerCollected: 0,
+      subletCollected: 0,
+      parkWaybillCollected: 0,
       paymentModes: new Set<string>(),
       riderName: job?.rider?.name ?? '',
       riderIncome: job?.rider_id && !job.sublet_name ? job.office_fee : 0,
@@ -136,7 +147,9 @@ export class ReportsService {
     });
 
     const getJobRow = (
-      job: (typeof payments)[number]['job'] | NonNullable<(typeof expenses)[number]['job']>,
+      job:
+        | (typeof payments)[number]['job']
+        | NonNullable<(typeof expenses)[number]['job']>,
     ) => {
       let row = rowsByJob.get(job.id);
       if (!row) {
@@ -148,7 +161,15 @@ export class ReportsService {
 
     for (const payment of payments) {
       const row = getJobRow(payment.job);
-      row.income += payment.type === 'payment' ? payment.amount : -payment.amount;
+      const amount =
+        payment.type === 'payment' ? payment.amount : -payment.amount;
+      row.income += amount;
+      if (payment.purpose === 'office_fee') row.officeFeeCollected += amount;
+      else if (payment.purpose === 'partner') row.partnerCollected += amount;
+      else if (payment.purpose === 'sublet') row.subletCollected += amount;
+      else if (payment.purpose === 'park_waybill') {
+        row.parkWaybillCollected += amount;
+      }
       row.paymentModes.add(
         payment.mode === 'transfer'
           ? payment.bank_name?.trim() || 'Transfer'
@@ -194,7 +215,8 @@ export class ReportsService {
             : 'Cash',
         );
         if (expense.owner === 'rider') row.riderExpenses += expense.amount;
-        else if (expense.owner === 'office') row.officeExpenses += expense.amount;
+        else if (expense.owner === 'office')
+          row.officeExpenses += expense.amount;
         else row.partnerExpenses += expense.amount;
       }
       rowsByJob.set(-1, row);
@@ -207,6 +229,10 @@ export class ReportsService {
       'Client name',
       'Route',
       'Income',
+      'Office fee collected',
+      'Partner collected',
+      'Sublet collected',
+      'Park/waybill collected',
       'Mode of payment',
       'Rider',
       'Rider income',
@@ -228,6 +254,10 @@ export class ReportsService {
         row.clientName,
         row.route,
         row.income,
+        row.officeFeeCollected,
+        row.partnerCollected,
+        row.subletCollected,
+        row.parkWaybillCollected,
         [...row.paymentModes].join(', '),
         row.riderName,
         row.riderIncome,
@@ -251,10 +281,25 @@ export class ReportsService {
     });
     worksheet.getColumn('B').width = 28;
     worksheet.getColumn('C').width = 28;
-    worksheet.getColumn('M').width = 40;
-    worksheet.getColumn('E').width = 24;
-    worksheet.getColumn('N').width = 24;
-    for (const column of ['D', 'G', 'H', 'I', 'J', 'L', 'O', 'P', 'Q']) {
+    worksheet.getColumn('Q').width = 40;
+    worksheet.getColumn('I').width = 24;
+    worksheet.getColumn('R').width = 24;
+    for (const column of [
+      'D',
+      'E',
+      'F',
+      'G',
+      'H',
+      'K',
+      'L',
+      'M',
+      'N',
+      'O',
+      'P',
+      'S',
+      'T',
+      'U',
+    ]) {
       worksheet.getColumn(column).numFmt = '#,##0;[Red]-#,##0';
     }
 
@@ -297,6 +342,26 @@ export class ReportsService {
          FROM "payments" p
          INNER JOIN "jobs" j ON j.id = p.job_id
          WHERE j.account_id = ${user.accountId} AND p.paid_at = ${date}::date) AS "refundsIssued",
+        (SELECT COALESCE(SUM(CASE WHEN p.type = 'payment' THEN p.amount ELSE -p.amount END), 0)
+         FROM "payments" p
+         INNER JOIN "jobs" j ON j.id = p.job_id
+         WHERE j.account_id = ${user.accountId} AND p.paid_at = ${date}::date
+           AND p.purpose = 'office_fee') AS "officeFeeNetReceived",
+        (SELECT COALESCE(SUM(CASE WHEN p.type = 'payment' THEN p.amount ELSE -p.amount END), 0)
+         FROM "payments" p
+         INNER JOIN "jobs" j ON j.id = p.job_id
+         WHERE j.account_id = ${user.accountId} AND p.paid_at = ${date}::date
+           AND p.purpose = 'partner') AS "partnerNetReceived",
+        (SELECT COALESCE(SUM(CASE WHEN p.type = 'payment' THEN p.amount ELSE -p.amount END), 0)
+         FROM "payments" p
+         INNER JOIN "jobs" j ON j.id = p.job_id
+         WHERE j.account_id = ${user.accountId} AND p.paid_at = ${date}::date
+           AND p.purpose = 'sublet') AS "subletNetReceived",
+        (SELECT COALESCE(SUM(CASE WHEN p.type = 'payment' THEN p.amount ELSE -p.amount END), 0)
+         FROM "payments" p
+         INNER JOIN "jobs" j ON j.id = p.job_id
+         WHERE j.account_id = ${user.accountId} AND p.paid_at = ${date}::date
+           AND p.purpose = 'park_waybill') AS "parkWaybillNetReceived",
         (SELECT COALESCE(SUM(e.amount), 0)
          FROM "expenses" e
          WHERE e.account_id = ${user.accountId} AND e.expense_date = ${date}::date) AS "expenses"
@@ -314,6 +379,10 @@ export class ReportsService {
         'partnerAndWaybillFees',
         'paymentsReceived',
         'refundsIssued',
+        'officeFeeNetReceived',
+        'partnerNetReceived',
+        'subletNetReceived',
+        'parkWaybillNetReceived',
         'expenses',
       ]),
     };
@@ -590,9 +659,7 @@ export class ReportsService {
         date: row.date,
         status: row.status,
         client: { id: row.clientId, name: row.clientName },
-        rider: row.riderId
-          ? { id: row.riderId, name: row.riderName }
-          : null,
+        rider: row.riderId ? { id: row.riderId, name: row.riderName } : null,
         ...mapTotals(row, ['total', 'received', 'balance']),
       })),
       totals: mapTotals(totalRows[0], [

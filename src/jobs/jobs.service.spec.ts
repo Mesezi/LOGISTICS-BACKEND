@@ -12,6 +12,7 @@ describe('JobsService partner assignment', () => {
     rider: { findFirst: vi.fn() },
     partner: { findFirst: vi.fn(), create: vi.fn() },
     job: { create: vi.fn(), findFirst: vi.fn(), update: vi.fn() },
+    payment: { create: vi.fn() },
   };
   const user: AuthenticatedUser = {
     userId: 7,
@@ -234,6 +235,81 @@ describe('JobsService partner assignment', () => {
         where: { id: 21 },
         data: expect.objectContaining({ status: 'picked_up' }),
       }),
+    );
+  });
+
+  it('prevents reducing a purpose amount below its net payments', async () => {
+    prisma.job.findFirst.mockResolvedValue({
+      id: 21,
+      account_id: 3,
+      status: 'pending',
+      total: 5000,
+      office_fee: 4000,
+      sublet_name: null,
+      sublet_amount: 0,
+      park_waybill: 0,
+      partner_id: 9,
+      partner_amount: 1000,
+      rider_id: null,
+      payments: [
+        { id: 1, type: 'payment', purpose: 'office_fee', amount: 3000 },
+        { id: 2, type: 'payment', purpose: 'partner', amount: 500 },
+      ],
+    });
+
+    await expect(
+      service.update(21, user, {
+        office_fee: 2500,
+        partner_amount: 2500,
+      }),
+    ).rejects.toThrow(BadRequestException);
+    expect(prisma.job.update).not.toHaveBeenCalled();
+  });
+
+  it('refunds each categorized balance when cancelling a job', async () => {
+    prisma.job.findFirst.mockResolvedValue({
+      id: 21,
+      account_id: 3,
+      status: 'pending',
+      office_fee: 1500,
+      partner_amount: 2500,
+      sublet_amount: 0,
+      park_waybill: 0,
+      payments: [
+        { id: 1, type: 'payment', purpose: 'office_fee', amount: 1500 },
+        { id: 2, type: 'payment', purpose: 'partner', amount: 2500 },
+        { id: 3, type: 'refund', purpose: 'partner', amount: 500 },
+      ],
+    });
+
+    await service.cancel(21, user);
+
+    expect(prisma.payment.create).toHaveBeenNthCalledWith(
+      1,
+      expect.objectContaining({
+        data: expect.objectContaining({
+          job_id: 21,
+          type: 'refund',
+          purpose: 'office_fee',
+          amount: 1500,
+          mode: 'cash',
+        }),
+      }),
+    );
+    expect(prisma.payment.create).toHaveBeenNthCalledWith(
+      2,
+      expect.objectContaining({
+        data: expect.objectContaining({
+          job_id: 21,
+          type: 'refund',
+          purpose: 'partner',
+          amount: 2000,
+          mode: 'cash',
+        }),
+      }),
+    );
+    expect(prisma.payment.create.mock.calls[0][0].data.transaction_id).toBe(
+      prisma.payment.create.mock.calls[1][0].data.transaction_id,
     );
   });
 

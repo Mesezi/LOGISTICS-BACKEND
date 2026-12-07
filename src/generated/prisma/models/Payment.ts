@@ -42,6 +42,8 @@ export type PaymentMinAggregateOutputType = {
   id: number | null
   job_id: number | null
   type: $Enums.PaymentType | null
+  purpose: $Enums.PaymentPurpose | null
+  transaction_id: string | null
   amount: number | null
   mode: $Enums.PayMode | null
   bank_name: string | null
@@ -55,6 +57,8 @@ export type PaymentMaxAggregateOutputType = {
   id: number | null
   job_id: number | null
   type: $Enums.PaymentType | null
+  purpose: $Enums.PaymentPurpose | null
+  transaction_id: string | null
   amount: number | null
   mode: $Enums.PayMode | null
   bank_name: string | null
@@ -68,6 +72,8 @@ export type PaymentCountAggregateOutputType = {
   id: number
   job_id: number
   type: number
+  purpose: number
+  transaction_id: number
   amount: number
   mode: number
   bank_name: number
@@ -95,6 +101,8 @@ export type PaymentMinAggregateInputType = {
   id?: true
   job_id?: true
   type?: true
+  purpose?: true
+  transaction_id?: true
   amount?: true
   mode?: true
   bank_name?: true
@@ -108,6 +116,8 @@ export type PaymentMaxAggregateInputType = {
   id?: true
   job_id?: true
   type?: true
+  purpose?: true
+  transaction_id?: true
   amount?: true
   mode?: true
   bank_name?: true
@@ -121,6 +131,8 @@ export type PaymentCountAggregateInputType = {
   id?: true
   job_id?: true
   type?: true
+  purpose?: true
+  transaction_id?: true
   amount?: true
   mode?: true
   bank_name?: true
@@ -221,6 +233,8 @@ export type PaymentGroupByOutputType = {
   id: number
   job_id: number
   type: $Enums.PaymentType
+  purpose: $Enums.PaymentPurpose | null
+  transaction_id: string | null
   amount: number
   mode: $Enums.PayMode
   bank_name: string | null
@@ -257,6 +271,8 @@ export type PaymentWhereInput = {
   id?: Prisma.IntFilter<"Payment"> | number
   job_id?: Prisma.IntFilter<"Payment"> | number
   type?: Prisma.EnumPaymentTypeFilter<"Payment"> | $Enums.PaymentType
+  purpose?: Prisma.EnumPaymentPurposeNullableFilter<"Payment"> | $Enums.PaymentPurpose | null
+  transaction_id?: Prisma.UuidNullableFilter<"Payment"> | string | null
   amount?: Prisma.IntFilter<"Payment"> | number
   mode?: Prisma.EnumPayModeFilter<"Payment"> | $Enums.PayMode
   bank_name?: Prisma.StringNullableFilter<"Payment"> | string | null
@@ -271,6 +287,8 @@ export type PaymentOrderByWithRelationInput = {
   id?: Prisma.SortOrder
   job_id?: Prisma.SortOrder
   type?: Prisma.SortOrder
+  purpose?: Prisma.SortOrderInput | Prisma.SortOrder
+  transaction_id?: Prisma.SortOrderInput | Prisma.SortOrder
   amount?: Prisma.SortOrder
   mode?: Prisma.SortOrder
   bank_name?: Prisma.SortOrderInput | Prisma.SortOrder
@@ -288,6 +306,8 @@ export type PaymentWhereUniqueInput = Prisma.AtLeast<{
   NOT?: Prisma.PaymentWhereInput | Prisma.PaymentWhereInput[]
   job_id?: Prisma.IntFilter<"Payment"> | number
   type?: Prisma.EnumPaymentTypeFilter<"Payment"> | $Enums.PaymentType
+  purpose?: Prisma.EnumPaymentPurposeNullableFilter<"Payment"> | $Enums.PaymentPurpose | null
+  transaction_id?: Prisma.UuidNullableFilter<"Payment"> | string | null
   amount?: Prisma.IntFilter<"Payment"> | number
   mode?: Prisma.EnumPayModeFilter<"Payment"> | $Enums.PayMode
   bank_name?: Prisma.StringNullableFilter<"Payment"> | string | null
@@ -302,6 +322,8 @@ export type PaymentOrderByWithAggregationInput = {
   id?: Prisma.SortOrder
   job_id?: Prisma.SortOrder
   type?: Prisma.SortOrder
+  purpose?: Prisma.SortOrderInput | Prisma.SortOrder
+  transaction_id?: Prisma.SortOrderInput | Prisma.SortOrder
   amount?: Prisma.SortOrder
   mode?: Prisma.SortOrder
   bank_name?: Prisma.SortOrderInput | Prisma.SortOrder
@@ -323,6 +345,8 @@ export type PaymentScalarWhereWithAggregatesInput = {
   id?: Prisma.IntWithAggregatesFilter<"Payment"> | number
   job_id?: Prisma.IntWithAggregatesFilter<"Payment"> | number
   type?: Prisma.EnumPaymentTypeWithAggregatesFilter<"Payment"> | $Enums.PaymentType
+  purpose?: Prisma.EnumPaymentPurposeNullableWithAggregatesFilter<"Payment"> | $Enums.PaymentPurpose | null
+  transaction_id?: Prisma.UuidNullableWithAggregatesFilter<"Payment"> | string | null
   amount?: Prisma.IntWithAggregatesFilter<"Payment"> | number
   mode?: Prisma.EnumPayModeWithAggregatesFilter<"Payment"> | $Enums.PayMode
   bank_name?: Prisma.StringNullableWithAggregatesFilter<"Payment"> | string | null
@@ -334,6 +358,8 @@ export type PaymentScalarWhereWithAggregatesInput = {
 
 export type PaymentCreateInput = {
   type?: $Enums.PaymentType
+  purpose?: $Enums.PaymentPurpose | null
+  transaction_id?: string | null
   amount: number
   mode: $Enums.PayMode
   bank_name?: string | null
@@ -348,6 +374,8 @@ export type PaymentUncheckedCreateInput = {
   id?: number
   job_id: number
   type?: $Enums.PaymentType
+  purpose?: $Enums.PaymentPurpose | null
+  transaction_id?: string | null
   amount: number
   mode: $Enums.PayMode
   bank_name?: string | null
@@ -359,6 +387,8 @@ export type PaymentUncheckedCreateInput = {
 
 export type PaymentUpdateInput = {
   type?: Prisma.EnumPaymentTypeFieldUpdateOperationsInput | $Enums.PaymentType
+  purpose?: Prisma.NullableEnumPaymentPurposeFieldUpdateOperationsInput | $Enums.PaymentPurpose | null
+  transaction_id?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   amount?: Prisma.IntFieldUpdateOperationsInput | number
   mode?: Prisma.EnumPayModeFieldUpdateOperationsInput | $Enums.PayMode
   bank_name?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -373,6 +403,8 @@ export type PaymentUncheckedUpdateInput = {
   id?: Prisma.IntFieldUpdateOperationsInput | number
   job_id?: Prisma.IntFieldUpdateOperationsInput | number
   type?: Prisma.EnumPaymentTypeFieldUpdateOperationsInput | $Enums.PaymentType
+  purpose?: Prisma.NullableEnumPaymentPurposeFieldUpdateOperationsInput | $Enums.PaymentPurpose | null
+  transaction_id?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   amount?: Prisma.IntFieldUpdateOperationsInput | number
   mode?: Prisma.EnumPayModeFieldUpdateOperationsInput | $Enums.PayMode
   bank_name?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -386,6 +418,8 @@ export type PaymentCreateManyInput = {
   id?: number
   job_id: number
   type?: $Enums.PaymentType
+  purpose?: $Enums.PaymentPurpose | null
+  transaction_id?: string | null
   amount: number
   mode: $Enums.PayMode
   bank_name?: string | null
@@ -397,6 +431,8 @@ export type PaymentCreateManyInput = {
 
 export type PaymentUpdateManyMutationInput = {
   type?: Prisma.EnumPaymentTypeFieldUpdateOperationsInput | $Enums.PaymentType
+  purpose?: Prisma.NullableEnumPaymentPurposeFieldUpdateOperationsInput | $Enums.PaymentPurpose | null
+  transaction_id?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   amount?: Prisma.IntFieldUpdateOperationsInput | number
   mode?: Prisma.EnumPayModeFieldUpdateOperationsInput | $Enums.PayMode
   bank_name?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -410,6 +446,8 @@ export type PaymentUncheckedUpdateManyInput = {
   id?: Prisma.IntFieldUpdateOperationsInput | number
   job_id?: Prisma.IntFieldUpdateOperationsInput | number
   type?: Prisma.EnumPaymentTypeFieldUpdateOperationsInput | $Enums.PaymentType
+  purpose?: Prisma.NullableEnumPaymentPurposeFieldUpdateOperationsInput | $Enums.PaymentPurpose | null
+  transaction_id?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   amount?: Prisma.IntFieldUpdateOperationsInput | number
   mode?: Prisma.EnumPayModeFieldUpdateOperationsInput | $Enums.PayMode
   bank_name?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -433,6 +471,8 @@ export type PaymentCountOrderByAggregateInput = {
   id?: Prisma.SortOrder
   job_id?: Prisma.SortOrder
   type?: Prisma.SortOrder
+  purpose?: Prisma.SortOrder
+  transaction_id?: Prisma.SortOrder
   amount?: Prisma.SortOrder
   mode?: Prisma.SortOrder
   bank_name?: Prisma.SortOrder
@@ -452,6 +492,8 @@ export type PaymentMaxOrderByAggregateInput = {
   id?: Prisma.SortOrder
   job_id?: Prisma.SortOrder
   type?: Prisma.SortOrder
+  purpose?: Prisma.SortOrder
+  transaction_id?: Prisma.SortOrder
   amount?: Prisma.SortOrder
   mode?: Prisma.SortOrder
   bank_name?: Prisma.SortOrder
@@ -465,6 +507,8 @@ export type PaymentMinOrderByAggregateInput = {
   id?: Prisma.SortOrder
   job_id?: Prisma.SortOrder
   type?: Prisma.SortOrder
+  purpose?: Prisma.SortOrder
+  transaction_id?: Prisma.SortOrder
   amount?: Prisma.SortOrder
   mode?: Prisma.SortOrder
   bank_name?: Prisma.SortOrder
@@ -526,12 +570,18 @@ export type EnumPaymentTypeFieldUpdateOperationsInput = {
   set?: $Enums.PaymentType
 }
 
+export type NullableEnumPaymentPurposeFieldUpdateOperationsInput = {
+  set?: $Enums.PaymentPurpose | null
+}
+
 export type EnumPayModeFieldUpdateOperationsInput = {
   set?: $Enums.PayMode
 }
 
 export type PaymentCreateWithoutJobInput = {
   type?: $Enums.PaymentType
+  purpose?: $Enums.PaymentPurpose | null
+  transaction_id?: string | null
   amount: number
   mode: $Enums.PayMode
   bank_name?: string | null
@@ -544,6 +594,8 @@ export type PaymentCreateWithoutJobInput = {
 export type PaymentUncheckedCreateWithoutJobInput = {
   id?: number
   type?: $Enums.PaymentType
+  purpose?: $Enums.PaymentPurpose | null
+  transaction_id?: string | null
   amount: number
   mode: $Enums.PayMode
   bank_name?: string | null
@@ -586,6 +638,8 @@ export type PaymentScalarWhereInput = {
   id?: Prisma.IntFilter<"Payment"> | number
   job_id?: Prisma.IntFilter<"Payment"> | number
   type?: Prisma.EnumPaymentTypeFilter<"Payment"> | $Enums.PaymentType
+  purpose?: Prisma.EnumPaymentPurposeNullableFilter<"Payment"> | $Enums.PaymentPurpose | null
+  transaction_id?: Prisma.UuidNullableFilter<"Payment"> | string | null
   amount?: Prisma.IntFilter<"Payment"> | number
   mode?: Prisma.EnumPayModeFilter<"Payment"> | $Enums.PayMode
   bank_name?: Prisma.StringNullableFilter<"Payment"> | string | null
@@ -598,6 +652,8 @@ export type PaymentScalarWhereInput = {
 export type PaymentCreateManyJobInput = {
   id?: number
   type?: $Enums.PaymentType
+  purpose?: $Enums.PaymentPurpose | null
+  transaction_id?: string | null
   amount: number
   mode: $Enums.PayMode
   bank_name?: string | null
@@ -609,6 +665,8 @@ export type PaymentCreateManyJobInput = {
 
 export type PaymentUpdateWithoutJobInput = {
   type?: Prisma.EnumPaymentTypeFieldUpdateOperationsInput | $Enums.PaymentType
+  purpose?: Prisma.NullableEnumPaymentPurposeFieldUpdateOperationsInput | $Enums.PaymentPurpose | null
+  transaction_id?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   amount?: Prisma.IntFieldUpdateOperationsInput | number
   mode?: Prisma.EnumPayModeFieldUpdateOperationsInput | $Enums.PayMode
   bank_name?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -621,6 +679,8 @@ export type PaymentUpdateWithoutJobInput = {
 export type PaymentUncheckedUpdateWithoutJobInput = {
   id?: Prisma.IntFieldUpdateOperationsInput | number
   type?: Prisma.EnumPaymentTypeFieldUpdateOperationsInput | $Enums.PaymentType
+  purpose?: Prisma.NullableEnumPaymentPurposeFieldUpdateOperationsInput | $Enums.PaymentPurpose | null
+  transaction_id?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   amount?: Prisma.IntFieldUpdateOperationsInput | number
   mode?: Prisma.EnumPayModeFieldUpdateOperationsInput | $Enums.PayMode
   bank_name?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -633,6 +693,8 @@ export type PaymentUncheckedUpdateWithoutJobInput = {
 export type PaymentUncheckedUpdateManyWithoutJobInput = {
   id?: Prisma.IntFieldUpdateOperationsInput | number
   type?: Prisma.EnumPaymentTypeFieldUpdateOperationsInput | $Enums.PaymentType
+  purpose?: Prisma.NullableEnumPaymentPurposeFieldUpdateOperationsInput | $Enums.PaymentPurpose | null
+  transaction_id?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   amount?: Prisma.IntFieldUpdateOperationsInput | number
   mode?: Prisma.EnumPayModeFieldUpdateOperationsInput | $Enums.PayMode
   bank_name?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -648,6 +710,8 @@ export type PaymentSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs 
   id?: boolean
   job_id?: boolean
   type?: boolean
+  purpose?: boolean
+  transaction_id?: boolean
   amount?: boolean
   mode?: boolean
   bank_name?: boolean
@@ -662,6 +726,8 @@ export type PaymentSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Exten
   id?: boolean
   job_id?: boolean
   type?: boolean
+  purpose?: boolean
+  transaction_id?: boolean
   amount?: boolean
   mode?: boolean
   bank_name?: boolean
@@ -676,6 +742,8 @@ export type PaymentSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Exten
   id?: boolean
   job_id?: boolean
   type?: boolean
+  purpose?: boolean
+  transaction_id?: boolean
   amount?: boolean
   mode?: boolean
   bank_name?: boolean
@@ -690,6 +758,8 @@ export type PaymentSelectScalar = {
   id?: boolean
   job_id?: boolean
   type?: boolean
+  purpose?: boolean
+  transaction_id?: boolean
   amount?: boolean
   mode?: boolean
   bank_name?: boolean
@@ -699,7 +769,7 @@ export type PaymentSelectScalar = {
   created_at?: boolean
 }
 
-export type PaymentOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "job_id" | "type" | "amount" | "mode" | "bank_name" | "note" | "reference" | "paid_at" | "created_at", ExtArgs["result"]["payment"]>
+export type PaymentOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "job_id" | "type" | "purpose" | "transaction_id" | "amount" | "mode" | "bank_name" | "note" | "reference" | "paid_at" | "created_at", ExtArgs["result"]["payment"]>
 export type PaymentInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   job?: boolean | Prisma.JobDefaultArgs<ExtArgs>
 }
@@ -719,6 +789,8 @@ export type $PaymentPayload<ExtArgs extends runtime.Types.Extensions.InternalArg
     id: number
     job_id: number
     type: $Enums.PaymentType
+    purpose: $Enums.PaymentPurpose | null
+    transaction_id: string | null
     amount: number
     mode: $Enums.PayMode
     bank_name: string | null
@@ -1153,6 +1225,8 @@ export interface PaymentFieldRefs {
   readonly id: Prisma.FieldRef<"Payment", 'Int'>
   readonly job_id: Prisma.FieldRef<"Payment", 'Int'>
   readonly type: Prisma.FieldRef<"Payment", 'PaymentType'>
+  readonly purpose: Prisma.FieldRef<"Payment", 'PaymentPurpose'>
+  readonly transaction_id: Prisma.FieldRef<"Payment", 'String'>
   readonly amount: Prisma.FieldRef<"Payment", 'Int'>
   readonly mode: Prisma.FieldRef<"Payment", 'PayMode'>
   readonly bank_name: Prisma.FieldRef<"Payment", 'String'>

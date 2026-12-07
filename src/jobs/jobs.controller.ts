@@ -17,6 +17,7 @@ import { CreateJobDto } from './dto/create-job.dto.js';
 import { ListJobsDto } from './dto/list-jobs.dto.js';
 import { UpdateJobDto } from './dto/update-job.dto.js';
 import { CreatePaymentDto } from '../payments/dto/create-payment.dto.js';
+import { SettlePaymentDto } from '../payments/dto/settle-payment.dto.js';
 
 @Controller('jobs')
 export class JobsController {
@@ -26,10 +27,7 @@ export class JobsController {
   ) {}
 
   @Get()
-  list(
-    @CurrentUser() user: AuthenticatedUser,
-    @Query() query: ListJobsDto,
-  ) {
+  list(@CurrentUser() user: AuthenticatedUser, @Query() query: ListJobsDto) {
     return this.jobs.list(user, query);
   }
 
@@ -42,10 +40,7 @@ export class JobsController {
   }
 
   @Post()
-  create(
-    @CurrentUser() user: AuthenticatedUser,
-    @Body() body: CreateJobDto,
-  ) {
+  create(@CurrentUser() user: AuthenticatedUser, @Body() body: CreateJobDto) {
     return this.jobs.create(user, body);
   }
 
@@ -81,6 +76,15 @@ export class JobsController {
     @CurrentUser() user: AuthenticatedUser,
   ) {
     return this.payments.listForJob(id, user);
+  }
+
+  @Post(':id/payments/settle')
+  settlePayments(
+    @Param('id', ParseIntPipe) id: number,
+    @CurrentUser() user: AuthenticatedUser,
+    @Body() body: SettlePaymentDto,
+  ) {
+    return this.payments.settleRemaining(id, user, body);
   }
 
   @Post(':id/payments')

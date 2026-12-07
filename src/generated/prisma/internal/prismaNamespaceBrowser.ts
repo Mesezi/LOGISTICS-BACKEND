@@ -175,6 +175,8 @@ export const PaymentScalarFieldEnum = {
   id: 'id',
   job_id: 'job_id',
   type: 'type',
+  purpose: 'purpose',
+  transaction_id: 'transaction_id',
   amount: 'amount',
   mode: 'mode',
   bank_name: 'bank_name',

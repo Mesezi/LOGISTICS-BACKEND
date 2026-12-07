@@ -1301,6 +1301,8 @@ export const PaymentScalarFieldEnum = {
   id: 'id',
   job_id: 'job_id',
   type: 'type',
+  purpose: 'purpose',
+  transaction_id: 'transaction_id',
   amount: 'amount',
   mode: 'mode',
   bank_name: 'bank_name',
@@ -1500,6 +1502,18 @@ export type EnumPaymentTypeFieldRefInput<$PrismaModel> = FieldRefInputType<$Pris
  */
 export type ListEnumPaymentTypeFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'PaymentType[]'>
     
+
+
+/**
+ * Reference to a field of type 'PaymentPurpose'
+ */
+export type EnumPaymentPurposeFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'PaymentPurpose'>
+
+
+/**
+ * Reference to a field of type 'PaymentPurpose[]'
+ */
+export type ListEnumPaymentPurposeFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'PaymentPurpose[]'>
 
 
 /**
